@@ -1,0 +1,481 @@
+{
+  "info": {
+    "name": "Course Registration API — Full Test Suite",
+    "description": "Comprehensive Postman collection testing every edge case including format validations. Run requests in order within each folder.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Add Course Offering",
+      "item": [
+        {
+          "name": "1.1 ✅ Success — Create JAVA course",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"course_name\": \"JAVA\",\n  \"instructor_name\": \"JAMES\",\n  \"start_date\": \"15062022\",\n  \"min_employees\": 1,\n  \"max_employees\": 2\n}" },
+            "url": { "raw": "{{baseUrl}}/add/courseOffering", "host": ["{{baseUrl}}"], "path": ["add", "courseOffering"] },
+            "description": "Creates JAVA course. min=1, max=2.\nExpected: 200, course_id = OFFERING-JAVA-JAMES"
+          }
+        },
+        {
+          "name": "1.2 ✅ Success — Create PYTHON course",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"course_name\": \"PYTHON\",\n  \"instructor_name\": \"SMITH\",\n  \"start_date\": \"20072022\",\n  \"min_employees\": 3,\n  \"max_employees\": 5\n}" },
+            "url": { "raw": "{{baseUrl}}/add/courseOffering", "host": ["{{baseUrl}}"], "path": ["add", "courseOffering"] },
+            "description": "Creates PYTHON course with high min_employees=3 (for COURSE_CANCELED flow).\nExpected: 200, course_id = OFFERING-PYTHON-SMITH"
+          }
+        },
+        {
+          "name": "1.3 ✅ Success — Create REACT course",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"course_name\": \"REACT\",\n  \"instructor_name\": \"DAVE\",\n  \"start_date\": \"01082022\",\n  \"min_employees\": 1,\n  \"max_employees\": 3\n}" },
+            "url": { "raw": "{{baseUrl}}/add/courseOffering", "host": ["{{baseUrl}}"], "path": ["add", "courseOffering"] },
+            "description": "Creates REACT course for cancel-before-allot testing.\nExpected: 200, course_id = OFFERING-REACT-DAVE"
+          }
+        },
+        {
+          "name": "1.4 ❌ Missing — All fields empty body",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{}" },
+            "url": { "raw": "{{baseUrl}}/add/courseOffering", "host": ["{{baseUrl}}"], "path": ["add", "courseOffering"] },
+            "description": "Empty body.\nExpected: 400, INPUT_DATA_ERROR, lists all 5 missing fields"
+          }
+        },
+        {
+          "name": "1.5 ❌ Missing — Only course_name provided",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"course_name\": \"JAVA\"\n}" },
+            "url": { "raw": "{{baseUrl}}/add/courseOffering", "host": ["{{baseUrl}}"], "path": ["add", "courseOffering"] },
+            "description": "Only course_name, rest missing.\nExpected: 400, INPUT_DATA_ERROR, lists 4 missing fields"
+          }
+        },
+        {
+          "name": "1.6 ❌ Missing — start_date missing",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"course_name\": \"JAVA\",\n  \"instructor_name\": \"JAMES\",\n  \"min_employees\": 1,\n  \"max_employees\": 2\n}" },
+            "url": { "raw": "{{baseUrl}}/add/courseOffering", "host": ["{{baseUrl}}"], "path": ["add", "courseOffering"] },
+            "description": "Missing only start_date.\nExpected: 400, INPUT_DATA_ERROR, lists: start_date"
+          }
+        },
+        {
+          "name": "1.7 ❌ Missing — Empty string values",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"course_name\": \"\",\n  \"instructor_name\": \"\",\n  \"start_date\": \"15062022\",\n  \"min_employees\": 1,\n  \"max_employees\": 2\n}" },
+            "url": { "raw": "{{baseUrl}}/add/courseOffering", "host": ["{{baseUrl}}"], "path": ["add", "courseOffering"] },
+            "description": "course_name and instructor_name are empty strings.\nExpected: 400, INPUT_DATA_ERROR"
+          }
+        },
+        {
+          "name": "1.8 ❌ Format — course_name has numbers",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"course_name\": \"JAVA123\",\n  \"instructor_name\": \"JAMES\",\n  \"start_date\": \"15062022\",\n  \"min_employees\": 1,\n  \"max_employees\": 2\n}" },
+            "url": { "raw": "{{baseUrl}}/add/courseOffering", "host": ["{{baseUrl}}"], "path": ["add", "courseOffering"] },
+            "description": "course_name contains numbers.\nExpected: 400, INPUT_DATA_ERROR, 'course_name must contain only letters'"
+          }
+        },
+        {
+          "name": "1.9 ❌ Format — instructor_name has special chars",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"course_name\": \"JAVA\",\n  \"instructor_name\": \"JAMES@123\",\n  \"start_date\": \"15062022\",\n  \"min_employees\": 1,\n  \"max_employees\": 2\n}" },
+            "url": { "raw": "{{baseUrl}}/add/courseOffering", "host": ["{{baseUrl}}"], "path": ["add", "courseOffering"] },
+            "description": "instructor_name contains @ and numbers.\nExpected: 400, INPUT_DATA_ERROR, 'instructor_name must contain only letters'"
+          }
+        },
+        {
+          "name": "1.10 ❌ Format — start_date not 8 digits",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"course_name\": \"JAVA\",\n  \"instructor_name\": \"JAMES\",\n  \"start_date\": \"152022\",\n  \"min_employees\": 1,\n  \"max_employees\": 2\n}" },
+            "url": { "raw": "{{baseUrl}}/add/courseOffering", "host": ["{{baseUrl}}"], "path": ["add", "courseOffering"] },
+            "description": "start_date is only 6 digits instead of 8.\nExpected: 400, INPUT_DATA_ERROR, 'start_date must be exactly 8 digits in DDMMYYYY format'"
+          }
+        },
+        {
+          "name": "1.11 ❌ Format — start_date has letters",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"course_name\": \"JAVA\",\n  \"instructor_name\": \"JAMES\",\n  \"start_date\": \"ABCD2022\",\n  \"min_employees\": 1,\n  \"max_employees\": 2\n}" },
+            "url": { "raw": "{{baseUrl}}/add/courseOffering", "host": ["{{baseUrl}}"], "path": ["add", "courseOffering"] },
+            "description": "start_date contains letters.\nExpected: 400, INPUT_DATA_ERROR, 'start_date must be exactly 8 digits'"
+          }
+        },
+        {
+          "name": "1.12 ❌ Format — start_date invalid month (13)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"course_name\": \"JAVA\",\n  \"instructor_name\": \"JAMES\",\n  \"start_date\": \"15132022\",\n  \"min_employees\": 1,\n  \"max_employees\": 2\n}" },
+            "url": { "raw": "{{baseUrl}}/add/courseOffering", "host": ["{{baseUrl}}"], "path": ["add", "courseOffering"] },
+            "description": "Month is 13 which is invalid.\nExpected: 400, INPUT_DATA_ERROR, 'start_date has invalid month'"
+          }
+        },
+        {
+          "name": "1.13 ❌ Format — start_date invalid day (31 Feb)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"course_name\": \"JAVA\",\n  \"instructor_name\": \"JAMES\",\n  \"start_date\": \"31022022\",\n  \"min_employees\": 1,\n  \"max_employees\": 2\n}" },
+            "url": { "raw": "{{baseUrl}}/add/courseOffering", "host": ["{{baseUrl}}"], "path": ["add", "courseOffering"] },
+            "description": "Day 31 in February — invalid calendar date.\nExpected: 400, INPUT_DATA_ERROR, 'start_date has invalid day'"
+          }
+        },
+        {
+          "name": "1.14 ❌ Format — max_employees < min_employees",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"course_name\": \"JAVA\",\n  \"instructor_name\": \"JAMES\",\n  \"start_date\": \"15062022\",\n  \"min_employees\": 5,\n  \"max_employees\": 2\n}" },
+            "url": { "raw": "{{baseUrl}}/add/courseOffering", "host": ["{{baseUrl}}"], "path": ["add", "courseOffering"] },
+            "description": "max (2) is less than min (5).\nExpected: 400, INPUT_DATA_ERROR, 'max_employees must be >= min_employees'"
+          }
+        },
+        {
+          "name": "1.15 ❌ Format — min_employees is 0",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"course_name\": \"JAVA\",\n  \"instructor_name\": \"JAMES\",\n  \"start_date\": \"15062022\",\n  \"min_employees\": 0,\n  \"max_employees\": 2\n}" },
+            "url": { "raw": "{{baseUrl}}/add/courseOffering", "host": ["{{baseUrl}}"], "path": ["add", "courseOffering"] },
+            "description": "min_employees is 0 — must be >= 1.\nExpected: 400, INPUT_DATA_ERROR, 'min_employees must be a positive integer'"
+          }
+        },
+        {
+          "name": "1.16 ❌ Format — min_employees is decimal",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"course_name\": \"JAVA\",\n  \"instructor_name\": \"JAMES\",\n  \"start_date\": \"15062022\",\n  \"min_employees\": 1.5,\n  \"max_employees\": 2\n}" },
+            "url": { "raw": "{{baseUrl}}/add/courseOffering", "host": ["{{baseUrl}}"], "path": ["add", "courseOffering"] },
+            "description": "min_employees is 1.5 — must be an integer.\nExpected: 400, INPUT_DATA_ERROR, 'min_employees must be a positive integer'"
+          }
+        },
+        {
+          "name": "1.17 ❌ Format — name with spaces",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"course_name\": \"JAVA SCRIPT\",\n  \"instructor_name\": \"JAMES\",\n  \"start_date\": \"15062022\",\n  \"min_employees\": 1,\n  \"max_employees\": 2\n}" },
+            "url": { "raw": "{{baseUrl}}/add/courseOffering", "host": ["{{baseUrl}}"], "path": ["add", "courseOffering"] },
+            "description": "course_name has a space.\nExpected: 400, INPUT_DATA_ERROR, 'course_name must contain only letters'"
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Register for Course",
+      "item": [
+        {
+          "name": "2.1 ✅ Success — Register ANDY for JAVA (1st seat)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"employee_name\": \"ANDY\",\n  \"email\": \"ANDY@GMAIL.COM\"\n}" },
+            "url": { "raw": "{{baseUrl}}/add/register/OFFERING-JAVA-JAMES", "host": ["{{baseUrl}}"], "path": ["add", "register", "OFFERING-JAVA-JAMES"] },
+            "description": "First registration for JAVA (max=2).\nExpected: 200, ACCEPTED, registration_id=ANDY-OFFERING-JAVA-JAMES"
+          }
+        },
+        {
+          "name": "2.2 ✅ Success — Register BOB for JAVA (2nd seat)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"employee_name\": \"BOB\",\n  \"email\": \"BOB@GMAIL.COM\"\n}" },
+            "url": { "raw": "{{baseUrl}}/add/register/OFFERING-JAVA-JAMES", "host": ["{{baseUrl}}"], "path": ["add", "register", "OFFERING-JAVA-JAMES"] },
+            "description": "Second registration fills course to max.\nExpected: 200, ACCEPTED"
+          }
+        },
+        {
+          "name": "2.3 ❌ Error — CHARLIE for JAVA (course full)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"employee_name\": \"CHARLIE\",\n  \"email\": \"CHARLIE@GMAIL.COM\"\n}" },
+            "url": { "raw": "{{baseUrl}}/add/register/OFFERING-JAVA-JAMES", "host": ["{{baseUrl}}"], "path": ["add", "register", "OFFERING-JAVA-JAMES"] },
+            "description": "Course already 2/2.\nExpected: 400, COURSE_FULL_ERROR"
+          }
+        },
+        {
+          "name": "2.4 ❌ Error — Duplicate (ANDY again)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"employee_name\": \"ANDY\",\n  \"email\": \"ANDY@GMAIL.COM\"\n}" },
+            "url": { "raw": "{{baseUrl}}/add/register/OFFERING-JAVA-JAMES", "host": ["{{baseUrl}}"], "path": ["add", "register", "OFFERING-JAVA-JAMES"] },
+            "description": "ANDY is already registered.\nExpected: Error — duplicate rejected"
+          }
+        },
+        {
+          "name": "2.5 ❌ Missing — employee_name missing",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"TEST@GMAIL.COM\"\n}" },
+            "url": { "raw": "{{baseUrl}}/add/register/OFFERING-JAVA-JAMES", "host": ["{{baseUrl}}"], "path": ["add", "register", "OFFERING-JAVA-JAMES"] },
+            "description": "Missing employee_name.\nExpected: 400, INPUT_DATA_ERROR"
+          }
+        },
+        {
+          "name": "2.6 ❌ Missing — email missing",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"employee_name\": \"TEST\"\n}" },
+            "url": { "raw": "{{baseUrl}}/add/register/OFFERING-JAVA-JAMES", "host": ["{{baseUrl}}"], "path": ["add", "register", "OFFERING-JAVA-JAMES"] },
+            "description": "Missing email.\nExpected: 400, INPUT_DATA_ERROR"
+          }
+        },
+        {
+          "name": "2.7 ❌ Missing — Empty body",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{}" },
+            "url": { "raw": "{{baseUrl}}/add/register/OFFERING-JAVA-JAMES", "host": ["{{baseUrl}}"], "path": ["add", "register", "OFFERING-JAVA-JAMES"] },
+            "description": "Both fields missing.\nExpected: 400, INPUT_DATA_ERROR"
+          }
+        },
+        {
+          "name": "2.8 ❌ Error — Non-existent course",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"employee_name\": \"ANDY\",\n  \"email\": \"ANDY@GMAIL.COM\"\n}" },
+            "url": { "raw": "{{baseUrl}}/add/register/OFFERING-NONEXISTENT-COURSE", "host": ["{{baseUrl}}"], "path": ["add", "register", "OFFERING-NONEXISTENT-COURSE"] },
+            "description": "Course does not exist.\nExpected: 404, COURSE_NOT_FOUND"
+          }
+        },
+        {
+          "name": "2.9 ❌ Format — employee_name has numbers",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"employee_name\": \"ANDY123\",\n  \"email\": \"ANDY@GMAIL.COM\"\n}" },
+            "url": { "raw": "{{baseUrl}}/add/register/OFFERING-JAVA-JAMES", "host": ["{{baseUrl}}"], "path": ["add", "register", "OFFERING-JAVA-JAMES"] },
+            "description": "employee_name contains numbers.\nExpected: 400, INPUT_DATA_ERROR, 'employee_name must contain only letters'"
+          }
+        },
+        {
+          "name": "2.10 ❌ Format — employee_name has special chars",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"employee_name\": \"ANDY@#\",\n  \"email\": \"ANDY@GMAIL.COM\"\n}" },
+            "url": { "raw": "{{baseUrl}}/add/register/OFFERING-JAVA-JAMES", "host": ["{{baseUrl}}"], "path": ["add", "register", "OFFERING-JAVA-JAMES"] },
+            "description": "employee_name contains special characters.\nExpected: 400, INPUT_DATA_ERROR, 'employee_name must contain only letters'"
+          }
+        },
+        {
+          "name": "2.11 ❌ Format — employee_name has spaces",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"employee_name\": \"ANDY SMITH\",\n  \"email\": \"ANDY@GMAIL.COM\"\n}" },
+            "url": { "raw": "{{baseUrl}}/add/register/OFFERING-JAVA-JAMES", "host": ["{{baseUrl}}"], "path": ["add", "register", "OFFERING-JAVA-JAMES"] },
+            "description": "employee_name has a space.\nExpected: 400, INPUT_DATA_ERROR, 'employee_name must contain only letters'"
+          }
+        },
+        {
+          "name": "2.12 ❌ Format — Invalid email (no @)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"employee_name\": \"ANDY\",\n  \"email\": \"ANDYGMAIL.COM\"\n}" },
+            "url": { "raw": "{{baseUrl}}/add/register/OFFERING-JAVA-JAMES", "host": ["{{baseUrl}}"], "path": ["add", "register", "OFFERING-JAVA-JAMES"] },
+            "description": "Email missing @ symbol.\nExpected: 400, INPUT_DATA_ERROR, 'Invalid email format'"
+          }
+        },
+        {
+          "name": "2.13 ❌ Format — Invalid email (no domain)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"employee_name\": \"ANDY\",\n  \"email\": \"ANDY@\"\n}" },
+            "url": { "raw": "{{baseUrl}}/add/register/OFFERING-JAVA-JAMES", "host": ["{{baseUrl}}"], "path": ["add", "register", "OFFERING-JAVA-JAMES"] },
+            "description": "Email has @ but no domain.\nExpected: 400, INPUT_DATA_ERROR, 'Invalid email format'"
+          }
+        },
+        {
+          "name": "2.14 ❌ Format — Invalid email (no TLD)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"employee_name\": \"ANDY\",\n  \"email\": \"ANDY@GMAIL\"\n}" },
+            "url": { "raw": "{{baseUrl}}/add/register/OFFERING-JAVA-JAMES", "host": ["{{baseUrl}}"], "path": ["add", "register", "OFFERING-JAVA-JAMES"] },
+            "description": "Email missing top-level domain (.com, .in, etc.).\nExpected: 400, INPUT_DATA_ERROR, 'Invalid email format'"
+          }
+        },
+        {
+          "name": "2.15 ❌ Format — Invalid email (random string)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"employee_name\": \"ANDY\",\n  \"email\": \"notanemail\"\n}" },
+            "url": { "raw": "{{baseUrl}}/add/register/OFFERING-JAVA-JAMES", "host": ["{{baseUrl}}"], "path": ["add", "register", "OFFERING-JAVA-JAMES"] },
+            "description": "Email is just a random string.\nExpected: 400, INPUT_DATA_ERROR, 'Invalid email format'"
+          }
+        },
+        {
+          "name": "2.16 ✅ Success — Register EMMA for PYTHON",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"employee_name\": \"EMMA\",\n  \"email\": \"EMMA@GMAIL.COM\"\n}" },
+            "url": { "raw": "{{baseUrl}}/add/register/OFFERING-PYTHON-SMITH", "host": ["{{baseUrl}}"], "path": ["add", "register", "OFFERING-PYTHON-SMITH"] },
+            "description": "Register EMMA for PYTHON (min=3, only 1 → COURSE_CANCELED on allot).\nExpected: 200, ACCEPTED"
+          }
+        },
+        {
+          "name": "2.17 ✅ Success — Register FRANK for REACT",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"employee_name\": \"FRANK\",\n  \"email\": \"FRANK@GMAIL.COM\"\n}" },
+            "url": { "raw": "{{baseUrl}}/add/register/OFFERING-REACT-DAVE", "host": ["{{baseUrl}}"], "path": ["add", "register", "OFFERING-REACT-DAVE"] },
+            "description": "Register FRANK for REACT (will be cancelled later).\nExpected: 200, ACCEPTED"
+          }
+        },
+        {
+          "name": "2.18 ✅ Success — Register GRACE for REACT",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"employee_name\": \"GRACE\",\n  \"email\": \"GRACE@GMAIL.COM\"\n}" },
+            "url": { "raw": "{{baseUrl}}/add/register/OFFERING-REACT-DAVE", "host": ["{{baseUrl}}"], "path": ["add", "register", "OFFERING-REACT-DAVE"] },
+            "description": "Register GRACE for REACT.\nExpected: 200, ACCEPTED"
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Cancel Registration (Before Allotment)",
+      "item": [
+        {
+          "name": "3.1 ✅ CANCEL_ACCEPTED — Cancel FRANK before allotment",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/cancel/FRANK-OFFERING-REACT-DAVE", "host": ["{{baseUrl}}"], "path": ["cancel", "FRANK-OFFERING-REACT-DAVE"] },
+            "description": "REACT is NOT allotted. Cancellation succeeds.\nExpected: 200, CANCEL_ACCEPTED"
+          }
+        },
+        {
+          "name": "3.2 ❌ Error — Non-existent registration",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/cancel/NOBODY-OFFERING-JAVA-JAMES", "host": ["{{baseUrl}}"], "path": ["cancel", "NOBODY-OFFERING-JAVA-JAMES"] },
+            "description": "Registration does not exist.\nExpected: 404, REGISTRATION_NOT_FOUND"
+          }
+        },
+        {
+          "name": "3.3 ❌ Error — Invalid registration ID format",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/cancel/INVALID-ID-FORMAT", "host": ["{{baseUrl}}"], "path": ["cancel", "INVALID-ID-FORMAT"] },
+            "description": "ID doesn't match expected pattern (no OFFERING- prefix).\nExpected: 404, REGISTRATION_NOT_FOUND"
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Course Allotment",
+      "item": [
+        {
+          "name": "4.1 ✅ CONFIRMED — Allot JAVA (2 regs ≥ min 1)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/allot/OFFERING-JAVA-JAMES", "host": ["{{baseUrl}}"], "path": ["allot", "OFFERING-JAVA-JAMES"] },
+            "description": "JAVA: 2 registrations ≥ min=1. All confirmed.\nExpected: 200, sorted array [ANDY=CONFIRMED, BOB=CONFIRMED]"
+          }
+        },
+        {
+          "name": "4.2 ✅ COURSE_CANCELED — Allot PYTHON (1 reg < min 3)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/allot/OFFERING-PYTHON-SMITH", "host": ["{{baseUrl}}"], "path": ["allot", "OFFERING-PYTHON-SMITH"] },
+            "description": "PYTHON: 1 registration < min=3. Course canceled.\nExpected: 200, EMMA status=COURSE_CANCELED"
+          }
+        },
+        {
+          "name": "4.3 ✅ Mixed — Allot REACT (cancelled + confirmed)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/allot/OFFERING-REACT-DAVE", "host": ["{{baseUrl}}"], "path": ["allot", "OFFERING-REACT-DAVE"] },
+            "description": "REACT: FRANK cancelled, GRACE active. 1 ≥ min=1.\nExpected: 200, both in array sorted, FRANK=CANCEL_ACCEPTED, GRACE=CONFIRMED"
+          }
+        },
+        {
+          "name": "4.4 ❌ Error — Non-existent course",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/allot/OFFERING-FAKE-COURSE", "host": ["{{baseUrl}}"], "path": ["allot", "OFFERING-FAKE-COURSE"] },
+            "description": "Course does not exist.\nExpected: 404, COURSE_NOT_FOUND"
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Cancel After Allotment (Rejection Tests)",
+      "item": [
+        {
+          "name": "5.1 ✅ CANCEL_REJECTED — ANDY after JAVA allotted",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/cancel/ANDY-OFFERING-JAVA-JAMES", "host": ["{{baseUrl}}"], "path": ["cancel", "ANDY-OFFERING-JAVA-JAMES"] },
+            "description": "JAVA is allotted. Cancellation rejected.\nExpected: 200, CANCEL_REJECTED"
+          }
+        },
+        {
+          "name": "5.2 ✅ CANCEL_REJECTED — BOB after JAVA allotted",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/cancel/BOB-OFFERING-JAVA-JAMES", "host": ["{{baseUrl}}"], "path": ["cancel", "BOB-OFFERING-JAVA-JAMES"] },
+            "description": "Another cancel attempt after allotment.\nExpected: 200, CANCEL_REJECTED"
+          }
+        },
+        {
+          "name": "5.3 ✅ CANCEL_REJECTED — GRACE after REACT allotted",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/cancel/GRACE-OFFERING-REACT-DAVE", "host": ["{{baseUrl}}"], "path": ["cancel", "GRACE-OFFERING-REACT-DAVE"] },
+            "description": "REACT is allotted. Grace's cancel rejected.\nExpected: 200, CANCEL_REJECTED"
+          }
+        }
+      ]
+    }
+  ]
+}
